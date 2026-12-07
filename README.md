@@ -4,6 +4,40 @@ Computational design of srIRED sequence variants using LigandMPNN. Designed sequ
 Protocol to redesign enzyme sequences with LigandMPNN followed in Dauparas et. al. 2024 (https://github.com/dauparas/LigandMPNN?tab=MIT-1-ov-file) and Krasnow et. al.2025 (https://github.com/Nicholas-Krasnow/sequence-design-guide)
 # OO_setup
 To generate IRED variants with amino acid modifications in the wild type (WT) sequence, the LigandMPNN surface needs to be downloaded, and a connection to Python 3 must be established. The code will be executed in the terminal, with the exception of the protein structure prediction step using ESMFold2, which will be used to evaluate the generated sequences. For the ESMFold2 step we used modal (https://modal.com/)
+## Files you have to supply
+
+This repository contains the code only. Structures, sequences and results are
+not included. Four things have to be in place before the first run.
+
+**1. The design template** — the structure the sequences are designed on: the
+homodimer with NADPH and the substrate bound, chains A and B, residues 1 to 291.
+Put it in `input/` and enter its path in `config.sh` under `PDB_CLEAN` and
+`DISTANCE_STRUCTURE`. Without it `run.sh` stops at once with
+`design structure missing`.
+
+**2. The folded wild type** — the reference everything is measured against in
+steps 6 and 7: RMSD, the hydride distance and the N10 criterion. Put it in
+`esmfold/structures/`; the file name must contain `WT`, that is how the step
+finds it. If you leave it out, the pipeline folds its own, which is the cleaner
+comparison anyway, because wild type and designs then come from the same run.
+
+**3. `work/conservation.csv`** — conservation per position, used by step 3 to
+keep conserved positions fixed. Needed as long as `FIX_CONSERVED="yes"`.
+
+**4. The sequence alignment** — only needed if you want to recompute the
+conservation yourself. Set it in `config.sh` under `CONSERVATION_MSA`.
+
+Everything else in `work/` is produced by steps 1 to 3, so you do not need to
+bring it. Run `setup.sh` first, it checks all of this and names what is missing.
+
+Two things about the template that cause silent errors. The residue numbering
+must match: the catalytic residues have to be `D170`, `W178` and `S94` in your
+file, otherwise the fixed positions point at the wrong residues and nothing
+complains. And the cofactor should be NADPH (`NDP`), not NADP+ (`NAP`), because
+the hydride whose distance is measured sits on the reduced form.
+
+
+
 # 01_prepare_and_map
 The prepare and map file is originally intended for crystal structure optimization. However, these steps are not required for our purposes, as the crystal structure is already available in the provided PDB file (5OCM).
 # 02_distance_analysis
