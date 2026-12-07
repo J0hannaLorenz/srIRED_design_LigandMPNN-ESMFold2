@@ -54,27 +54,44 @@ The total number of fixed residues is determined by combining the residues ident
 When running LigandMPNN, the number of sequences to be generated can be specified. In our case, we selected 1,000 sequences for each design run.
 ## Commands
 
+Three entry points. `setup.sh` is run once per machine, the other two start the
+pipeline:
+
 ```bash
-bash setup.sh                     # once per machine: environments + model weights
-bash run.sh --sequences 100       # design, fold and select on a local CUDA GPU
-bash START_EVERYTHING.sh 1000 100 # same, but folding runs on modal.com
+bash setup.sh                     # environments and model weights, needs internet
+bash run.sh --sequences 100       # full pipeline on a local CUDA GPU
+bash START_EVERYTHING.sh 1000 100 # same, but the folding runs on modal.com
 ```
 
-| Option of `run.sh` | Meaning | Default |
-|---|---|---|
-| `--sequences N` | designs to generate | 100 |
-| `--folds N` | folds per design | 1 |
-| `--temperature T` | LigandMPNN sampling temperature | 0.2 |
-| `--plddt X` | pLDDT cutoff | 0.90 |
-| `--rmsd X` | RMSD cutoff vs folded WT | off |
-| `--fresh` | ignore previous results | – |
-| `--seed N` | random seed | – |
+### Options of `run.sh`
 
-`bash run.sh --help` lists them too. A run that was interrupted can simply be
-started again; finished sequences and structures are skipped.
+| Option | What it does |
+|---|---|
+| `--sequences N` | how many designs to generate, default 100 |
+| `--folds N` | how often each design is folded, default 1 |
+| `--temperature T` | LigandMPNN sampling temperature, default 0.2 |
+| `--plddt X` | pLDDT cutoff, default 0.90 |
+| `--rmsd X` | RMSD cutoff against the folded wild type, `off` by default |
+| `--seed N` | random seed, for a reproducible run |
+| `--fresh` | ignore earlier results and start over |
 
-Steps 1 to 3 are cheap and can be repeated any time. Steps 6 and 7 can be rerun
-on already folded structures, so changing a threshold costs no new folding.
+`bash run.sh --help` prints the same list.
+
+### Good to know
+
+An interrupted run can simply be started again: finished sequences and
+structures are skipped.
+
+Steps 1 to 3 are cheap and can be repeated at any time. Steps 6 and 7 can be
+rerun on structures that are already folded, so changing a threshold costs no
+new folding.
+
+Every setting in `config.sh` can also be set for a single run without editing
+the file:
+
+```bash
+FILTER_PLDDT=0.93 bash run.sh --sequences 200
+```
 # 05_postprocess
 # 06_esmfold
 The sequence generation step is followed by structure prediction using ESMFold2 (https://app.tamarind.bio/esmfold2). To identify the most likely structural conformation for each generated sequence, each sequence is folded 100 times. The resulting structures are evaluated based on their RMSD, pLDDT score, and substrate orientation.
