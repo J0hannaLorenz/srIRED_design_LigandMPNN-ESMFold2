@@ -18,6 +18,29 @@ In addition to fixing residues involved in catalysis, conserved amino acid resid
 The total number of fixed residues is determined by combining the residues identified through distance analysis and sequence conservation analysis. 
 # 04_run_ligandmpnn
 When running LigandMPNN, the number of sequences to be generated can be specified. In our case, we selected 1,000 sequences for each design run.
+## Commands
+
+```bash
+bash setup.sh                     # once per machine: environments + model weights
+bash run.sh --sequences 100       # design, fold and select on a local CUDA GPU
+bash START_EVERYTHING.sh 1000 100 # same, but folding runs on modal.com
+```
+
+| Option of `run.sh` | Meaning | Default |
+|---|---|---|
+| `--sequences N` | designs to generate | 100 |
+| `--folds N` | folds per design | 1 |
+| `--temperature T` | LigandMPNN sampling temperature | 0.2 |
+| `--plddt X` | pLDDT cutoff | 0.90 |
+| `--rmsd X` | RMSD cutoff vs folded WT | off |
+| `--fresh` | ignore previous results | – |
+| `--seed N` | random seed | – |
+
+`bash run.sh --help` lists them too. A run that was interrupted can simply be
+started again; finished sequences and structures are skipped.
+
+Steps 1 to 3 are cheap and can be repeated any time. Steps 6 and 7 can be rerun
+on already folded structures, so changing a threshold costs no new folding.
 # 05_postprocess
 # 06_esmfold
 The sequence generation step is followed by structure prediction using ESMFold2 (https://app.tamarind.bio/esmfold2). To identify the most likely structural conformation for each generated sequence, each sequence is folded 100 times. The resulting structures are evaluated based on their RMSD, pLDDT score, and substrate orientation.
