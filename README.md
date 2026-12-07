@@ -13,10 +13,16 @@ Second, when the substrate orientation is not completely known, there is the pos
 
 For this distance analysis, we generated a structural model using Boltz-2(https://www.tamarind.bio/tools/boltz) containing the enzyme as a homodimer, two NADPH molecules (NDP), and two molecules of 2-methyl-1-pyrroline (MePy).
 # 02b_conservation 
+In addition to fixing residues involved in catalysis, conserved amino acid residues can also be kept fixed during sequence design. To identify these positions, BLAST+ can be used to search for homologous sequences or in our case an existing sequence dataset can be analysed. A multiple sequence alignment (MSA) can then be generated to identify highly conserved positions and determine which residues should remain fixed to maintain important structural or functional features of the enzyme.
 # 03_contraints
+The total number of fixed residues is determined by combining the residues identified through distance analysis and sequence conservation analysis. 
 # 04_run_ligandmpnn
+When running LigandMPNN, the number of sequences to be generated can be specified. In our case, we selected 1,000 sequences for each design run.
 # 05_postprocess
 # 06_esmfold
+The sequence generation step is followed by structure prediction using ESMFold2 (https://app.tamarind.bio/esmfold2). To identify the most likely structural conformation for each generated sequence, each sequence is folded 100 times. The resulting structures are evaluated based on their RMSD, pLDDT score, and substrate orientation.
+
+To select the most suitable predicted structure from the 100 folding predictions, we implemented a weighted average with the RMSD and pLDDT value    
 - 06_esmfold_check
 - 06c_consensus
 - 06g_esmfold2_gpu
