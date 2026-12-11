@@ -9,16 +9,15 @@ To generate IRED variants with amino acid modifications in the wild type (WT) se
 This repository contains the code only. Structures, sequences and results are
 not included. Four things have to be in place before the first run.
 
-**1. The design template** — the structure the sequences are designed on: the
-homodimer with NADPH and the substrate bound, chains A and B, residues 1 to 291.
-Put it in `input/` and enter its path in `config.sh` under `PDB_CLEAN` and
+**1. The design template** — newly designed sequences will be based on this structure: the
+homodimer with NADPH and the substrate bound, as a homodimer (chains A and B), residues 1 to 291.
+Deposit in `input/` and enter its path in `config.sh` under `PDB_CLEAN` and
 `DISTANCE_STRUCTURE`. Without it `run.sh` stops at once with
 `design structure missing`.
 
-**2. The folded wild type** — the reference everything is measured against in
-steps 6 and 7: RMSD, the hydride distance and the N10 criterion. Put it in
-`esmfold/structures/`; the file name must contain `WT`, that is how the step
-finds it. If you leave it out, the pipeline folds its own, which is the cleaner
+**2. The folded wild type** — the reference all metrics are measured against in
+steps 6 and 7: RMSD, the hydride distance and the N10 criterion. Deposit in
+`esmfold/structures/`; the file name must contain `WT`, that is how it will be identified. If you skip this step, the pipeline folds its own structure, which is the cleaner
 comparison anyway, because wild type and designs then come from the same run.
 
 **3. `work/conservation.csv`** — conservation per position, used by step 3 to
@@ -30,24 +29,22 @@ conservation yourself. Set it in `config.sh` under `CONSERVATION_MSA`.
 Everything else in `work/` is produced by steps 1 to 3, so you do not need to
 bring it. Run `setup.sh` first, it checks all of this and names what is missing.
 
-Two things about the template that cause silent errors. The residue numbering
+Two things about the template can cause silent errors. The residue numbering
 must match: the catalytic residues have to be `D170`, `W178` and `S94` in your
-file, otherwise the fixed positions point at the wrong residues and nothing
-complains. And the cofactor should be NADPH (`NDP`), not NADP+ (`NAP`), because
-the hydride whose distance is measured sits on the reduced form.
+file, otherwise the fixed positions point at the wrong residues. And the cofactor should be NADPH (`NDP`), not NADP+ (`NAP`), because the hydride distance is measured around sits on the reduced form.
 
 
 
 # 01_prepare_and_map
 The prepare and map file is originally intended for crystal structure optimization. However, these steps are not required for our purposes, as the crystal structure is already available in the provided PDB file (5OCM).
 # 02_distance_analysis
-Certain amino acid residues of the enzyme need to keep fixed to ensure that the catalytic activity of the active site is maintained. Therefore, the first step is to fix the catalytic amino acids. 
+Certain amino acid residues of the enzyme need to be fixed to ensure that the catalytic activity of the active site is maintained. Therefore, the first step is to fix the catalytic amino acids. 
 
-Second, when the substrate orientation is not completely known, there is the possibility to define two separate 5 Å regions around the NADPH cofactor and the substrate (2-methyl-1-pyrroline, MePy), respectively, based on the structure generated using Boltz-2. These two regions may overlap and therefore include some of the same residues. Together, they cover neighbouring amino acids which could potentially influence/interact with the catalytic residues.
+Second, if the substrate orientation is not known, it is possible to define two separate 5 Å regions around the NADPH cofactor and the substrate (2-methyl-1-pyrroline, MePy), respectively, based on the structure generated using Boltz-2. These two regions may overlap and therefore include some of the same residues. Together, they cover neighbouring amino acids which could potentially influence/interact with the catalytic residues.
 
-For this distance analysis, we generated a structural model using Boltz-2(https://www.tamarind.bio/tools/boltz) containing the enzyme as a homodimer, two NADPH molecules (NDP), and two molecules of 2-methyl-1-pyrroline (MePy).
+For this distance analysis, we generated a structural model using Boltz-2 (https://www.tamarind.bio/tools/boltz) containing the enzyme as a homodimer, two NADPH molecules (NDP), and two molecules of 2-methyl-1-pyrroline (MePy).
 # 02b_conservation 
-In addition to fixing residues involved in catalysis, conserved amino acid residues can also be kept fixed during sequence design. To identify these positions, BLAST+ can be used to search for homologous sequences or in our case an existing sequence dataset can be analysed. A multiple sequence alignment (MSA) can then be generated to identify highly conserved positions and determine which residues should remain fixed to maintain important structural or functional features of the enzyme.
+In addition to fixing residues involved in catalysis, conserved amino acid residues can also be fixed during sequence design. To identify these positions, BLAST+ can be used to search for homologous sequences or in our case an existing sequence dataset can be analysed. A multiple sequence alignment (MSA) can then be generated to identify highly conserved positions and determine which residues should remain fixed to maintain important structural or functional features of the enzyme.
 # 03_contraints
 The total number of fixed residues is determined by combining the residues identified through distance analysis and sequence conservation analysis. 
 # 04_run_ligandmpnn
@@ -67,7 +64,7 @@ bash START_EVERYTHING.sh 1000 100 # same, but the folding runs on modal.com
 
 | Option | What it does |
 |---|---|
-| `--sequences N` | how many designs to generate, default 10 |
+| `--sequences N` | how many designs are generated, default 10 |
 | `--folds N` | how often each design is folded, default 10 |
 | `--temperature T` | LigandMPNN sampling temperature, default 0.2 |
 | `--plddt X` | pLDDT cutoff,`off` by default|
@@ -79,12 +76,11 @@ bash START_EVERYTHING.sh 1000 100 # same, but the folding runs on modal.com
 
 ### Good to know
 
-An interrupted run can simply be started again: finished sequences and
-structures are skipped.
+An interrupted run can simply be started again: finished sequences and structures will not be saved or used.
 
 Steps 1 to 3 are cheap and can be repeated at any time. Steps 6 and 7 can be
-rerun on structures that are already folded, so changing a threshold costs no
-new folding.
+rerun on previously folded structures, so changing a threshold does not require
+new folding expenditures.
 
 Every setting in `config.sh` can also be set for a single run without editing
 the file:
@@ -94,7 +90,7 @@ FILTER_PLDDT=0.93 bash run.sh --sequences 200
 ```
 # 05_postprocess
 # 06_esmfold
-The sequence generation step is followed by structure prediction using ESMFold2 (https://app.tamarind.bio/esmfold2). To identify the most likely structural conformation for each generated sequence, each sequence is folded 100 times. The resulting structures are evaluated based on their RMSD, pLDDT score, and substrate orientation.
+The structure generation step is based on structure prediction using ESMFold2 (https://app.tamarind.bio/esmfold2). To identify the most likely structural conformation for each generated sequence, each sequence is folded 100 times. The resulting structures are evaluated based on their RMSD, pLDDT score, and substrate orientation.
 
 To select the most suitable predicted structure from the 100 folding predictions, we implemented a weighted average with the RMSD and pLDDT value    
 - 06_esmfold_check
