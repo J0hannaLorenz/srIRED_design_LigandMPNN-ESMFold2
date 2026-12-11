@@ -67,10 +67,10 @@ bash START_EVERYTHING.sh 1000 100 # same, but the folding runs on modal.com
 
 | Option | What it does |
 |---|---|
-| `--sequences N` | how many designs to generate, default 100 |
-| `--folds N` | how often each design is folded, default 1 |
+| `--sequences N` | how many designs to generate, default 10 |
+| `--folds N` | how often each design is folded, default 10 |
 | `--temperature T` | LigandMPNN sampling temperature, default 0.2 |
-| `--plddt X` | pLDDT cutoff, default 0.90 |
+| `--plddt X` | pLDDT cutoff,`off` by default|
 | `--rmsd X` | RMSD cutoff against the folded wild type, `off` by default |
 | `--seed N` | random seed, for a reproducible run |
 | `--fresh` | ignore earlier results and start over |
